@@ -1,7 +1,7 @@
 // Hawez HD for LG webOS: what holds the app together (MainActivity.kt). The list and the picture, the
 // categories, radio or TV, favourites, the remote's keys, and the windows over them.
 var Main = (function () {
-  var all = [], groups = [], gi = 0, shown = [], playing = null, prev = null, radio = false, win = null, backAt = 0;
+  var all = [], groups = [], gi = 0, shown = [], playing = null, prev = null, radio = false, win = null;
   var digits = "", digitTimer = null, toastTimer = null;
   var ALL_TV = "All Channels", ALL_RADIO = "All Radios", FAV = "★ دڵخوازەکان";
 
@@ -18,9 +18,11 @@ var Main = (function () {
 
   // The windows over the picture: one at a time, with the remote's keys.
   function open(w) { win = w; }
-  function close() { win = null; layer.innerHTML = ""; }
+  function close() { win = null; layer.innerHTML = ""; layer.onclick = layer.onmouseover = layer.onwheel = null; }
 
+  // Back to the TV's Home, as LG asks of an app's first page (webOS.platformBack, without its library).
   function exit() {
+    try { if (window.PalmSystem && PalmSystem.platformBack) return PalmSystem.platformBack(); } catch (e) {}
     try { if (window.webOS && webOS.platformBack) return webOS.platformBack(); } catch (e) {}
     window.close();
   }
@@ -162,9 +164,18 @@ var Main = (function () {
     Player.zoom(Store.get("zoom", "fit"));
   }
 
+  // OK on the list: the channel the list stands on plays; the one already playing fills the screen.
+  function listOk() { var c = List.current(); if (c && playing && c.url === playing.url) full(true); else play(c, false); }
+
   document.addEventListener("keydown", function (e) {
-    var k = e.keyCode, used = true;
     if (win) { if (win.key(e)) e.preventDefault(); return; }
+    if (press(e.keyCode)) e.preventDefault();
+  });
+
+  // A key of the remote, pressed or clicked with the Magic Remote's pointer; true when the app used it.
+  // BACK on the whole picture (the app's first page) goes to the TV's Home, as LG asks; on the list, to the picture.
+  function press(k) {
+    var used = true;
     if (k >= 48 && k <= 57) digit(k - 48);
     else if (k === K.RED) { if (!List.open()) full(false); CategoryScreen(); }
     else if (k === K.GREEN) toggleRadio();
@@ -176,20 +187,33 @@ var Main = (function () {
       else if (k === K.CH_UP) List.page(-1);
       else if (k === K.CH_DOWN) List.page(1);
       else if (k === K.LEFT || k === K.RIGHT) { gi = (gi + (k === K.LEFT ? -1 : 1) + groups.length) % groups.length; List.place(0); apply(); }
-      else if (k === K.OK) { var c = List.current(); if (c && playing && c.url === playing.url) full(true); else play(c, false); }
-      else if (k === K.BACK || k === K.ESC) {
-        if (playing) full(true);
-        else if (Date.now() - backAt < 2000) exit();
-        else { backAt = Date.now(); toast("بۆ دەرچوون دووبارە BACK دابگرە"); }
-      } else used = false;
+      else if (k === K.OK) listOk();
+      else if (k === K.BACK || k === K.ESC) { if (playing) full(true); else exit(); }
+      else used = false;
     } else {
       if (k === K.UP || k === K.CH_UP) step(1);
       else if (k === K.DOWN || k === K.CH_DOWN) step(-1);
-      else if (k === K.OK || k === K.BACK || k === K.ESC) full(false);
+      else if (k === K.OK) full(false);
+      else if (k === K.BACK || k === K.ESC) exit();
       else if (k === K.LEFT || k === K.RIGHT) Card.show();
       else used = false;
     }
-    if (used) e.preventDefault();
+    return used;
+  }
+
+  // The Magic Remote's pointer: the colour chips and ◀ ▶ of the list, the keys on the channel card, and a click on
+  // the picture (which opens the list, as OK does).
+  var chips = document.querySelectorAll("#list .chip"), arrows = document.querySelectorAll("#list .grp span");
+  [K.RED, K.GREEN, K.YELLOW, K.BLUE].forEach(function (k, i) { if (chips[i]) chips[i].onclick = function () { press(k); }; });
+  if (arrows[0]) arrows[0].onclick = function () { press(K.LEFT); };
+  if (arrows[1]) arrows[1].onclick = function () { press(K.RIGHT); };
+  document.addEventListener("click", function (e) {
+    if (win) return;
+    for (var t = e.target; t && t !== document.body; t = t.parentNode) {
+      if (t.getAttribute && t.getAttribute("data-k")) return press(+t.getAttribute("data-k"));
+      if (t.id === "list" || t.id === "toast") return;
+    }
+    if (!List.open()) full(false);
   });
 
   // Away from the app (another app, or the TV's home), the stream stops; back again, it plays.
@@ -213,7 +237,7 @@ var Main = (function () {
     shown: function () { return shown; }, playing: function () { return playing; }, previous: function () { return prev; },
     isFav: isFav, radioMode: function () { return radio; }, groups: function () { return groups; },
     groupIndex: function () { return gi; }, groupName: function () { return groups[gi] || ""; },
-    inGroup: inGroup, pickGroup: pickGroup
+    inGroup: inGroup, pickGroup: pickGroup, listOk: listOk
   };
 })();
 
