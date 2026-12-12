@@ -24,6 +24,7 @@ jobs:
           cp -r index.html appinfo.json css js build/
           rsvg-convert -w 80 -h 80 icon.svg -o build/icon.png
           rsvg-convert -w 130 -h 130 icon.svg -o build/largeIcon.png
+          rsvg-convert -w 1920 -h 1080 splash.svg -o build/splash.png
           # The Kurdish letters (ڕ ڵ ێ ۆ) are drawn with Noto Sans Arabic, taken from npm (@fontsource).
           (cd /tmp && npm pack @fontsource/noto-sans-arabic && tar xzf fontsource-noto-sans-arabic-*.tgz)
           cp /tmp/package/files/noto-sans-arabic-arabic-400-normal.woff build/fonts/kurd-400.woff
