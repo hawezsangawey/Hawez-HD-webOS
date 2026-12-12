@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ckb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Hawez HD</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- The picture is always behind; the list, the card and the windows come over it. -->
+<video id="video" autoplay></video>
+<div id="mark">H</div>
+<div id="list" class="card hidden">
+  <div class="glow a"></div><div class="glow b"></div>
+  <div class="glass">
+    <div class="grp"><span>◀</span><b id="group"></b><span>▶</span></div>
+    <div class="chips">
+      <div class="chip"><i class="red">●</i> Category</div>
+      <div class="chip"><i class="green">●</i> <span id="chipGreen">Radio&amp;TV</span></div>
+      <div class="chip"><i class="yellow">●</i> Favourite</div>
+      <div class="chip"><i class="blue">●</i> Settings</div>
+    </div>
+    <div id="rows" class="rows"></div>
+    <div id="foot" class="foot"></div>
+    <div class="meters"><b>S</b><div class="bar"><i id="barS"></i></div><span id="tvS">0%</span>
+      <b class="q">Q</b><div class="bar"><i id="barQ"></i></div><span id="tvQ">0%</span></div>
+  </div>
+</div>
+<div id="info" class="info hidden"></div>
+<div id="layer"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="js/m3u.js"></script>
+<script src="js/api.js"></script>
+<script src="js/player.js"></script>
+<script src="js/card.js"></script>
+<script src="js/list.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
