@@ -1,0 +1,42 @@
+# Builds the LG webOS package (.ipk) of Hawez HD on every change, and puts it in a release (v1.0.N).
+name: Build webOS app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tools
+        run: |
+          npm install -g @webos-tools/cli
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - name: Make the app folder
+        run: |
+          mkdir -p build/fonts
+          cp -r index.html appinfo.json css js build/
+          rsvg-convert -w 80 -h 80 icon.svg -o build/icon.png
+          rsvg-convert -w 130 -h 130 icon.svg -o build/largeIcon.png
+          # The Kurdish letters (ڕ ڵ ێ ۆ) are drawn with Noto Sans Arabic, taken from npm (@fontsource).
+          (cd /tmp && npm pack @fontsource/noto-sans-arabic && tar xzf fontsource-noto-sans-arabic-*.tgz)
+          cp /tmp/package/files/noto-sans-arabic-arabic-400-normal.woff build/fonts/kurd-400.woff
+          cp /tmp/package/files/noto-sans-arabic-arabic-700-normal.woff build/fonts/kurd-700.woff
+          sed -i "s/\"version\": \"1.0.0\"/\"version\": \"1.0.${{ github.run_number }}\"/" build/appinfo.json
+          sed -i "s/webOS 1.0\"/webOS 1.0.${{ github.run_number }}\"/" build/js/settings.js
+      - name: Package
+        run: |
+          mkdir -p out
+          ares-package build -o out
+          ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Hawez HD webOS 1.0.${{ github.run_number }}
+          files: out/*.ipk
