@@ -22,7 +22,7 @@ var List = (function () {
     first = Math.max(0, Math.min(first, Math.max(0, n - ROWS)));
     for (var i = first; i < Math.min(n, first + ROWS); i++) {
       var c = list[i];
-      h += '<div class="row' + (i === at ? " on" : "") + '"><span class="n">' + ("00" + (i + 1)).slice(-3) + "</span>" +
+      h += '<div class="row' + (i === at ? " on" : "") + '" data-i="' + i + '"><span class="n">' + ("00" + (i + 1)).slice(-3) + "</span>" +
         '<span class="logo">' + Card.logo(c) + '</span><span class="name">' + Card.esc(c.name) + "</span>" +
         (Main.isFav(c) ? '<span class="fav">★</span>' : "") +
         (play && play.url === c.url ? '<span class="now">▶</span>' : "") + "</div>";
@@ -46,6 +46,15 @@ var List = (function () {
     draw();
   }
   function current() { return Main.shown()[at]; }
+
+  // The Magic Remote: the pointer over a row stands the list on it; a click on it is OK; the wheel moves the list.
+  function rowOf(t) {
+    while (t && t !== rows) { if (t.getAttribute && t.getAttribute("data-i") !== null) return +t.getAttribute("data-i"); t = t.parentNode; }
+    return null;
+  }
+  rows.addEventListener("mouseover", function (e) { var i = rowOf(e.target); if (i !== null && i !== at) { at = i; draw(); } });
+  rows.addEventListener("click", function (e) { var i = rowOf(e.target); if (i !== null) { at = i; Main.listOk(); } });
+  card.addEventListener("wheel", function (e) { e.preventDefault(); move(e.deltaY > 0 ? 1 : -1); });
 
   function meters(s, q) {
     document.getElementById("barS").style.width = s + "%";
