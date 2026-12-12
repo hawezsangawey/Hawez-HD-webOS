@@ -37,19 +37,19 @@ function SettingsScreen() {
   function draw() {
     items = page();
     var tabs = TABS.map(function (t, i) {
-      return '<span class="tab' + (i === tab ? " on" : "") + (at === -1 && i === tab ? " focus" : "") + '">' + t + "</span>";
+      return '<span class="tab' + (i === tab ? " on" : "") + (at === -1 && i === tab ? " focus" : "") + '" data-t="' + i + '">' + t + "</span>";
     }).join("");
     var h = "";
     items.forEach(function (it, i) {
       var f = i === at ? " focus" : "";
       if (it.kind === "opt") {
         var now = Store.get(it.key, it.start);
-        h += '<div class="opt' + f + '"><span class="l">' + it.label + '</span><div class="sg">' +
-          it.names.map(function (n, j) { return '<b class="' + (it.values[j] === now ? "on" : "") + '">' + n + "</b>"; }).join("") + "</div></div>";
+        h += '<div class="opt' + f + '" data-i="' + i + '"><span class="l">' + it.label + '</span><div class="sg">' +
+          it.names.map(function (n, j) { return '<b class="' + (it.values[j] === now ? "on" : "") + '" data-j="' + j + '">' + n + "</b>"; }).join("") + "</div></div>";
       } else if (it.kind === "kv") {
         h += '<div class="kv"><span>' + it.k + "</span><b>" + Card.esc(it.v) + "</b></div>";
       } else if (it.kind === "btn") {
-        h += '<div class="sbtn' + (it.y ? " y" : "") + f + '">' + it.label + "</div>";
+        h += '<div class="sbtn' + (it.y ? " y" : "") + f + '" data-i="' + i + '">' + it.label + "</div>";
       } else {
         h += '<div class="note">' + it.t + "</div>";
       }
@@ -73,6 +73,26 @@ function SettingsScreen() {
   }
 
   draw();
+  // The Magic Remote's pointer: a tab opens its section, a choice is chosen, a button is pressed; standing on a
+  // line stands the remote's focus on it.
+  function attr(t, a) {
+    for (; t && t !== layer; t = t.parentNode) if (t.getAttribute && t.getAttribute(a) !== null) return t.getAttribute(a);
+    return null;
+  }
+  layer.onclick = function (e) {
+    var t = attr(e.target, "data-t"), i = attr(e.target, "data-i"), j = attr(e.target, "data-j");
+    if (t !== null) { tab = +t; at = -1; draw(); return; }
+    if (i === null) return;
+    var it = items[+i];
+    if (it.kind === "btn") { it.run(); return; }
+    if (it.kind === "opt" && j !== null) { Store.set(it.key, it.values[+j]); Main.applySettings(); }
+    at = +i;
+    draw();
+  };
+  layer.onmouseover = function (e) {
+    var i = attr(e.target, "data-i");
+    if (i !== null && +i !== at) { at = +i; draw(); }
+  };
   Main.open({
     key: function (e) {
       var k = e.keyCode, s = stops(), p = s.indexOf(at);
@@ -94,4 +114,4 @@ function SettingsScreen() {
       return true;
     }
   });
-        }
+}
