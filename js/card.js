@@ -59,16 +59,16 @@ var Card = (function () {
       "</div>" +
       '<div class="line"></div>' +
       '<div class="keys">' +
-        '<span class="key"><span class="dot" style="background:#E5484D"></span><b>پۆلەکان</b></span>' +
-        '<span class="key"><span class="dot" style="background:#2EB872"></span><b>' + (Main.radioMode() ? "تیڤی" : "ڕادیۆ") + "</b></span>" +
-        '<span class="key"><span class="dot" style="background:#F5C518"></span><b>♥ دڵخواز</b></span>' +
-        '<span class="key"><span class="dot" style="background:#2F7BF5"></span><b>ڕێکخستن</b></span>' +
+        '<span class="key" data-k="403"><span class="dot" style="background:#E5484D"></span><b>پۆلەکان</b></span>' +
+        '<span class="key" data-k="404"><span class="dot" style="background:#2EB872"></span><b>' + (Main.radioMode() ? "تیڤی" : "ڕادیۆ") + "</b></span>" +
+        '<span class="key" data-k="405"><span class="dot" style="background:#F5C518"></span><b>♥ دڵخواز</b></span>' +
+        '<span class="key" data-k="406"><span class="dot" style="background:#2F7BF5"></span><b>ڕێکخستن</b></span>' +
         '<span style="flex:1"></span>' +
-        (prev ? '<span class="back"><span class="cap">0</span><b style="color:#FFE066;margin-left:10px">↺</b><b style="margin-left:10px;font-size:26px">' +
+        (prev ? '<span class="back" data-k="48"><span class="cap">0</span><b style="color:#FFE066;margin-left:10px">↺</b><b style="margin-left:10px;font-size:26px">' +
           esc(prev.name) + "</b></span>" : "") +
-        '<span class="hint"><span class="cap">OK</span><span>لیست</span></span>' +
-        '<span class="hint"><span class="cap">▲ ▼</span><span>کەناڵ</span></span>' +
-        '<span class="hint"><span class="cap">BACK</span><span>لیست</span></span>' +
+        '<span class="hint" data-k="13"><span class="cap">OK</span><span>لیست</span></span>' +
+        '<span class="hint" data-k="38"><span class="cap">▲ ▼</span><span>کەناڵ</span></span>' +
+        '<span class="hint" data-k="461"><span class="cap">BACK</span><span>دەرچوون</span></span>' +
       "</div>";
   }
 
