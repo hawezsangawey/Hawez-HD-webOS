@@ -65,6 +65,9 @@ function CodeScreen(error, canClose, done) {
       return true;
     }
   });
+  // The Magic Remote's pointer: standing on a part stands the remote's focus on it; a click presses it.
+  parts.forEach(function (p, i) { p.onmouseover = function () { if (at !== i) { at = i; paint(); } }; });
+  field.onclick = function () { at = 0; paint(); field.focus(); };
   parts[1].onclick = go;
   parts[2].onclick = function () { url = !url; mode(); };
 }
@@ -78,7 +81,7 @@ function CategoryScreen() {
     var from = Math.max(0, Math.min(at - 2, names.length - 5)), h = "";
     for (var i = from; i < Math.min(names.length, from + 5); i++) {
       var d = Math.abs(i - at), op = d === 0 ? 1 : d === 1 ? 0.8 : 0.55;
-      h += '<div class="it' + (i === at ? " on" : "") + '" style="opacity:' + op + '"><span class="i">' + (i + 1) + "</span><span>" +
+      h += '<div class="it' + (i === at ? " on" : "") + '" data-i="' + i + '" style="opacity:' + op + '"><span class="i">' + (i + 1) + "</span><span>" +
         Card.esc(names[i]) + '</span><span class="c">' + count(i) + "</span></div>";
     }
     layer.innerHTML = '<div class="cat"><span class="tip">◀</span><div class="head"><b class="red" style="font-size:24px">●</b>' +
@@ -86,6 +89,17 @@ function CategoryScreen() {
       h + '<div class="ft">◀ ▶ لاپەڕە · ● سوور داخستن</div></div>';
   }
   draw();
+  // The pointer: a category clicked opens; the wheel moves; a click outside the card closes it.
+  function itemOf(t) {
+    for (; t && t !== layer; t = t.parentNode) if (t.getAttribute && t.getAttribute("data-i") !== null) return +t.getAttribute("data-i");
+    return null;
+  }
+  layer.onclick = function (e) {
+    var i = itemOf(e.target);
+    if (i !== null) { Main.close(); Main.pickGroup(i); }
+    else if (!e.target.closest || !e.target.closest(".cat")) Main.close();
+  };
+  layer.onwheel = function (e) { e.preventDefault(); at = Math.max(0, Math.min(names.length - 1, at + (e.deltaY > 0 ? 1 : -1))); draw(); };
   Main.open({
     key: function (e) {
       var k = e.keyCode, n = names.length;
