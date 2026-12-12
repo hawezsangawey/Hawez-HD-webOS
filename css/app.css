@@ -3,7 +3,7 @@
 @font-face { font-family: "HzKurd"; src: url("../fonts/kurd-700.woff") format("woff"); font-weight: 700; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff;
-  font-family: "HzKurd", "LG Smart UI", "Noto Sans", sans-serif; cursor: none; }
+  font-family: "HzKurd", "LG Smart UI", "Noto Sans", sans-serif; }
 .hidden { display: none !important; }
 .rtl { direction: rtl; }
 b { font-weight: 700; }
@@ -29,6 +29,7 @@ b { font-weight: 700; }
   text-align: center; font-size: 24px; padding: 10px 0; white-space: nowrap; }
 .chip:first-child { margin-left: 0; } .chip:last-child { margin-right: 0; }
 .chip i { font-style: normal; }
+.chip:hover, .grp span:hover, .key:hover, .hint:hover, .back:hover { background-color: #ffffff2a; border-radius: 16px; }
 .red { color: #FF4D4D; } .green { color: #2ED47A; } .yellow { color: #FFD400; } .blue { color: #3DA5FF; }
 .rows { flex: 1; margin-top: 16px; overflow: hidden; position: relative; }
 .row { height: 88px; margin: 4px 0; border-radius: 36px; border: 2px solid #ffffff26; background: linear-gradient(#ffffff1f, #ffffff0d);
